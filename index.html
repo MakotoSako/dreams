@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>夢の深層心理リーディング</title>
+<style>
+  body {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Hiragino Kaku Gothic ProN", serif;
+    background: radial-gradient(circle at top, #1d1a2b 0%, #0b0a12 100%);
+    color: #eae6f2;
+    display: flex;
+    justify-content: center;
+    padding: 40px 15px;
+    margin: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+  .container {
+    background: rgba(26, 23, 40, 0.9);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 16px;
+    padding: 36px 30px;
+    max-width: 640px;
+    width: 100%;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.65);
+  }
+  h1 {
+    font-size: 1.5rem;
+    text-align: center;
+    color: #e2c07d;
+    margin-bottom: 10px;
+    letter-spacing: 0.08em;
+    font-weight: normal;
+  }
+  p.desc {
+    font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+    font-size: 0.88rem;
+    text-align: center;
+    color: #a8a2bc;
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+  textarea {
+    font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+    width: 100%;
+    height: 150px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 15px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+    background: rgba(10, 9, 18, 0.85);
+    color: #fff;
+    resize: vertical;
+    line-height: 1.7;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: #e2c07d;
+  }
+  button {
+    font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+    width: 100%;
+    padding: 15px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #8e6c3a, #c59b57);
+    color: #12101a;
+    font-size: 1.05rem;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  button:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* 分析中ローディング演出 */
+  #loadingArea {
+    display: none;
+    text-align: center;
+    padding: 45px 20px;
+    margin-top: 20px;
+  }
+  .spinner {
+    width: 44px;
+    height: 44px;
+    border: 3px solid rgba(226, 192, 125, 0.2);
+    border-top-color: #e2c07d;
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
+    margin: 0 auto 18px auto;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  #loadingText {
+    font-size: 0.95rem;
+    color: #e2c07d;
+    letter-spacing: 0.05em;
+  }
+
+  /* 鑑定結果エリア */
+  #result {
+    font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+    margin-top: 30px;
+    display: none;
+    line-height: 1.9;
+    font-size: 0.95rem;
+    animation: fadeIn 0.8s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .chapter-title {
+    font-family: "Hiragino Mincho ProN", serif;
+    font-size: 1.15rem;
+    color: #e2c07d;
+    border-bottom: 1px solid rgba(226, 192, 125, 0.3);
+    padding-bottom: 6px;
+    margin: 30px 0 14px 0;
+  }
+  .overview-box {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 20px 22px;
+    border-radius: 10px;
+    border-left: 3px solid #e2c07d;
+  }
+  .structure-card {
+    background: rgba(14, 13, 24, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+  .structure-head {
+    font-weight: bold;
+    color: #f3d59b;
+    font-size: 1.02rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .point-tag {
+    font-size: 0.75rem;
+    background: rgba(226, 192, 125, 0.2);
+    color: #e2c07d;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .hypothesis-box {
+    background: linear-gradient(135deg, rgba(197, 155, 87, 0.16), rgba(142, 108, 58, 0.1));
+    border: 1px solid rgba(226, 192, 125, 0.45);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 26px;
+  }
+  .hypothesis-label {
+    font-family: "Hiragino Mincho ProN", serif;
+    color: #e2c07d;
+    font-weight: bold;
+    font-size: 1.08rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🌙 深層心理・夢語りリーディング</h1>
+  <p class="desc">昨晩見た夢の出来事や会話、そのときのあなたの率直な感想をそのままお書きください。<br>言葉の奥にある「心の距離感」や「現実とのつながり」を紐解きます。</p>
+  
+  <textarea id="dreamInput" placeholder="夢の内容や会話を自由に書いてください..."></textarea>
+  <button id="submitBtn" onclick="startReading()">夢の物語を読み解く</button>
+
+  <div id="loadingArea">
+    <div class="spinner"></div>
+    <div id="loadingText">あなたが語ってくれた情景と会話の空気感を読み取っています…</div>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+// 【ドラマ構造・心理パターン辞書】
+// 単なる単語ではなく「場面の性質・人間関係の距離感・現実とのギャップ」を拾う
+const dreamPatterns = [
+  {
+    id: "celebrity_intimacy",
+    keywords: ["俳優", "女優", "芸能人", "アイドル", "有名人", "歌手", "モデル"],
+    label: "非日常の存在との距離感",
+    title: "特別な存在との気さくな関わり",
+    analysis: "本来なら遠い存在であるはずの有名人や特別な人物が夢に現れるのは、単なる憧れだけでなく、あなたの心が「日常の役割から離れた、ちょっとした非日常の刺激や華やぎ」を求めているサインです。特に親しげに会話していた場合、誰かに自分の存在を丸ごと肯定してほしい、気楽に認められたいという温かい承認欲求が働いています。",
+    coreNeed: "日常の枠を超えた、心が華やぐような気楽なコミュニケーション"
+  },
+  {
+    id: "nostalgia_home",
+    keywords: ["アーケード", "商店街", "地元", "実家", "幼馴染", "懐かしい", "昔", "学校", "同級生", "久し振り", "ご無沙汰"],
+    label: "原風景と気心の知れた安心感",
+    title: "肩の力を抜ける「ホーム」への回帰",
+    analysis: "昔馴染みの場所や幼馴染のような気安い空気感は、今のあなたが「気を張らずに素の自分でいられる場所」を求めている表れです。社会的な立場や日々の気遣いを一度脇に置いて、説明しなくても分かり合えるような安心感の中で羽を休めたいという深層心理が映し出されています。",
+    coreNeed: "気を使わずに本音で笑い合える、安心できる居場所や時間"
+  },
+  {
+    id: "reality_care",
+    keywords: ["おばさん", "母", "父", "家族", "元気", "アタマ", "頭", "身体", "体調", "病気", "仕事", "撮影", "現実"],
+    label: "夢に持ち込まれた現実の気遣い",
+    title: "無意識下でも手放せない優しさと責任感",
+    analysis: "夢という自由な世界の中にまで、身近な人の体調や現実的な話題が持ち込まれているのが非常に印象的です。これはあなたが普段から周囲の人のことや現実の課題をとても細やかに気にかけており、眠っている間さえもその優しさや責任感を完全には手放せずにいる誠実さの証拠と言えます。",
+    coreNeed: "背負っている現実の気遣いや責任感を、ほんの少しだけ誰かに預けること"
+  },
+  {
+    id: "interruption",
+    keywords: ["マネージャー", "迎え", "連れて行かれ", "はじまる", "時間", "遅刻", "急ぐ", "邪魔", "終わる"],
+    label: "現実のルールによる幕切れ",
+    title: "心地よい時間が「役割」によって区切られる感覚",
+    analysis: "せっかく心がほぐれるような時間を過ごしていたのに、誰かが迎えに来たり時間に追われて引き戻されたりするのは、「楽しみや休息は長くは続かない」「そろそろ現実の役割に戻らなければ」という無意識のブレーキが働いているサインです。自分自身で楽しい時間に区切りをつけてしまっている側面もあります。",
+    coreNeed: "「もう時間だから」と自分を急かさず、余韻を味わう余裕を持つこと"
+  },
+  {
+    id: "lingering_hope",
+    keywords: ["今度", "また", "連絡", "約束", "未来", "待って", "つづく"],
+    label: "未来へつながる余韻",
+    title: "完全に終わらない「ゆるやかな希望」",
+    analysis: "別れ際に次の約束や連絡の言葉が交わされていたのは、この夢が単なる喪失や寂しさで終わっていないことを示しています。現実がすぐに劇的に変わらなくても、「また次がある」「どこかで繋がっている」という小さな希望や心の支えを、あなた自身の無意識がちゃんと用意してくれているのです。",
+    coreNeed: "先を急ぎすぎず、これから訪れる小さな楽しみを気長に待つこと"
+  },
+  {
+    id: "animal_nature",
+    keywords: ["犬", "猫", "蛇", "鳥", "海", "空", "森", "飛ぶ", "走る"],
+    label: "本能と感情のサイン",
+    title: "理屈を超えた直感と感情の動き",
+    analysis: "動物や自然の風景が印象的に現れるときは、頭で考えている理屈よりも、あなたの本能や直感が「本当はこうしたい」「今は少し休みたい」とメッセージを送っています。夢の中で感じた心地よさや違和感が、そのまま今のあなたの本音のバロメーターです。",
+    coreNeed: "頭で考える正解よりも、自分の直感や心地よさを優先すること"
+  }
+];
+
+function startReading() {
+  const input = document.getElementById("dreamInput").value.trim();
+  if (!input) {
+    alert("昨晩見た夢のお話を聞かせてください。");
+    return;
+  }
+
+  const btn = document.getElementById("submitBtn");
+  const loadingArea = document.getElementById("loadingArea");
+  const loadingText = document.getElementById("loadingText");
+  const resultDiv = document.getElementById("result");
+
+  btn.disabled = true;
+  resultDiv.style.display = "none";
+  loadingArea.style.display = "block";
+
+  const steps = [
+    { time: 0, text: "あなたが語ってくれた情景と会話の空気感を読み取っています…" },
+    { time: 1400, text: "夢の中の「人間関係の距離感」と「現実とのつながり」を紐解いています…" },
+    { time: 2800, text: "全体の流れを振り返り、今のあなたへのメッセージをまとめています…" }
+  ];
+
+  steps.forEach(step => {
+    setTimeout(() => {
+      loadingText.textContent = step.text;
+    }, step.time);
+  });
+
+  setTimeout(() => {
+    loadingArea.style.display = "none";
+    btn.disabled = false;
+    generateDeepReading(input);
+  }, 4200);
+}
+
+function generateDeepReading(input) {
+  const resultDiv = document.getElementById("result");
+
+  // 1. 特徴的な文脈の検出（会話劇か？ツッコミがあるか？）
+  const hasDialogue = input.includes("「") && input.includes("」");
+  const hasMetaComment = /ねつぞー|捏造|ありえない|実際は|本当は|ご出身では|笑/.test(input);
+
+  // 2. ドラマ構造パターンのマッチング（出現順）
+  let matchedPatterns = [];
+  dreamPatterns.forEach(pattern => {
+    let earliestIdx = -1;
+    let hitWords = [];
+    pattern.keywords.forEach(kw => {
+      const idx = input.indexOf(kw);
+      if (idx !== -1) {
+        hitWords.push(kw);
+        if (earliestIdx === -1 || idx < earliestIdx) {
+          earliestIdx = idx;
+        }
+      }
+    });
+    if (earliestIdx !== -1) {
+      matchedPatterns.push({
+        ...pattern,
+        position: earliestIdx,
+        hitWords: hitWords
+      });
+    }
+  });
+  matchedPatterns.sort((a, b) => a.position - b.position);
+
+  let html = "";
+
+  // ==========================================
+  // 一、相談者が語っている「全体像」の把握
+  // ==========================================
+  html += `<div class="chapter-title">一、あなたが語った夢の全体像</div>`;
+  html += `<div class="overview-box">`;
+
+  let overviewParts = [];
+  if (hasDialogue) {
+    overviewParts.push("お話しいただいた夢は、単なる映像の羅列ではなく、相手とのやり取りや空気感まで鮮明に残っている<strong>「ひとつの人間ドラマ」</strong>のような夢ですね。夢の中で言葉が交わされるときは、あなたの心が誰かとの繋がりや対話を深く求めているサインです。");
+  } else {
+    overviewParts.push("お話しいただいた情景全体をじっくりと受け止めました。日々の記憶とあなたの心の奥にある感情が重なり合い、今のあなたの立ち位置を映し出すひとつの物語になっています。");
+  }
+
+  if (hasMetaComment) {
+    overviewParts.push("また、夢の内容を振り返りながら<strong>「現実ではありえない」とご自身で冷静にツッコミを入れていらっしゃる点</strong>もとても印象的です。これは夢と現実の境界線をしっかり保ちつつも、「ありえないと分かっていながら、心がこういう温かい展開を求めていたんだな」という照れ隠しのサインでもあります。");
+  }
+
+  if (matchedPatterns.length >= 2) {
+    overviewParts.push(`全体を通して見ると、<strong>「${matchedPatterns[0].label}」</strong>から始まり、最後に<strong>「${matchedPatterns[matchedPatterns.length - 1].label}」</strong>へと着地していく、非常に人間味あふれる心の動きが見て取れます。`);
+  }
+
+  html += overviewParts.join("<br><br>");
+  html += `</div>`;
+
+  // ==========================================
+  // 二、いくつかのキーワード・構造を複数拾い上げて解説
+  // ==========================================
+  if (matchedPatterns.length > 0) {
+    html += `<div class="chapter-title">二、夢の中に散りばめられた大切な要素</div>`;
+    html += `<p style="color:#b8b2c8; font-size:0.9rem; margin-bottom:16px;">お話の流れに沿って、特に深い意味を持つ${matchedPatterns.length}つのポイントを拾い上げてみます。</p>`;
+
+    matchedPatterns.forEach((item, idx) => {
+      const displayWords = item.hitWords.slice(0, 3).map(w => `「${w}」`).join("・");
+      html += `
+        <div class="structure-card">
+          <div class="structure-head">
+            <span class="point-tag">視点 ${idx + 1}</span>
+            <span>${item.title}</span>
+          </div>
+          <div style="font-size:0.82rem; color:#9ba1b9; margin-bottom:8px;">拾い上げた言葉：${displayWords}</div>
+          <p style="margin:0;">${item.analysis}</p>
+        </div>
+      `;
+    });
+  }
+
+  // ==========================================
+  // 三、ふたたび全体の話を振り返って
+  // ==========================================
+  html += `<div class="chapter-title">三、夢の物語をもう一度振り返って</div>`;
+  if (matchedPatterns.length >= 2) {
+    const first = matchedPatterns[0];
+    const last = matchedPatterns[matchedPatterns.length - 1];
+    html += `
+      <p>ここまで拾い上げた要素をもう一度ひとつに繋ぎ合わせて振り返ってみましょう。</p>
+      <p>この夢は、<strong>「${first.title}」</strong>という心地よい場面から動き出し、途中で現実的な感覚を挟みながらも、最後は<strong>「${last.title}」</strong>という形で幕を閉じています。</p>
+      <p>ありえない設定や現実の話題が混ざり合っていたのは、あなたの無意識が<strong>「日常の緊張や気遣いを少しだけ緩めてくれる、ちょうどいい息抜きの物語」</strong>を眠っている間に作り出してくれたからです。</p>
+    `;
+  } else {
+    html += `
+      <p>改めて夢全体の流れを振り返ると、出来事そのものの吉凶よりも、その場面に流れていた<strong>「少し肩の力が抜けるような空気感」</strong>や<strong>「現実との微妙な距離感」</strong>にこそ、今のあなたにとって一番大切なメッセージが込められています。</p>
+    `;
+  }
+
+  // ==========================================
+  // 四、最後は「こうこうじゃないですか？」で結ぶ
+  // ==========================================
+  let closingHypothesis = "";
+  if (matchedPatterns.length >= 2) {
+    const need1 = matchedPatterns[0].coreNeed;
+    const need2 = matchedPatterns[matchedPatterns.length - 1].coreNeed;
+    closingHypothesis = `つまり今のあなたは、日々の現実や周囲への気遣いをしっかり受け止めながらも、心の奥底では<strong>「${need1}」</strong>や<strong>「${need2}」</strong>を求めているのではないでしょうか？`;
+  } else if (matchedPatterns.length === 1) {
+    closingHypothesis = `つまり今のあなたは、現実の中で<strong>「${matchedPatterns[0].coreNeed}」</strong>を一番必要としているのではないでしょうか？`;
+  } else {
+    closingHypothesis = `つまり今のあなたは、普段の役割や気遣いを少しだけ脇に置いて、<strong>「誰にも気を使わず、ただ気楽に笑い合えるような心の余白」</strong>を求めているのではないでしょうか？`;
+  }
+
+  html += `
+    <div class="hypothesis-box">
+      <span class="hypothesis-label">🔮 今のあなたへの問いかけ</span>
+      <p style="margin:0 0 12px 0;">${closingHypothesis}</p>
+      <p style="margin:0; font-size:0.88rem; color:#c8c2d6;">もし「そうかもしれないな」と少しでも心に引っかかるものがあれば、それこそがこの夢があなたに見せてくれた一番の答えです。今日は少しだけ、ご自身の気持ちを甘やかしてあげてくださいね。</p>
+    </div>
+  `;
+
+  resultDiv.innerHTML = html;
+  resultDiv.style.display = "block";
+}
+</script>
+
+</body>
+</html>
